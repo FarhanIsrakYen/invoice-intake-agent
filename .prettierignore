@@ -1,0 +1,11 @@
+pnpm-lock.yaml
+dist/
+coverage/
+node_modules/
+TAKE_HOME.md
+SUBMISSION.md
+accounting_api.py
+/invoices/
+.env
+.tools/
+/artifacts/
