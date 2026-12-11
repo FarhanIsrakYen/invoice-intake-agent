@@ -1,0 +1,80 @@
+name: invoice-intake
+
+services:
+  app:
+    build: .
+    init: true
+    environment:
+      HOST: '0.0.0.0'
+      PORT: '3000'
+      DATABASE_URL: postgresql://invoice_intake:demo-local-only@postgres:5432/invoice_intake
+      ACCOUNTING_API_URL: http://accounting-api:8080
+      ACCOUNTING_API_KEY: ${ACCOUNTING_API_KEY:-demo-key-1234}
+      ACCOUNTING_API_TIMEOUT_MS: ${ACCOUNTING_API_TIMEOUT_MS:-3000}
+      GOOGLE_GENERATIVE_AI_API_KEY: ${GOOGLE_GENERATIVE_AI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      EXTRACTION_TIMEOUT_MS: ${EXTRACTION_TIMEOUT_MS:-120000}
+      EXTRACTION_MAX_RETRIES: ${EXTRACTION_MAX_RETRIES:-2}
+      EXTRACTION_RETRY_BASE_MS: ${EXTRACTION_RETRY_BASE_MS:-1000}
+      EXTRACTION_MAX_CONCURRENCY: ${EXTRACTION_MAX_CONCURRENCY:-1}
+      EXTRACTION_MAX_FILE_BYTES: ${EXTRACTION_MAX_FILE_BYTES:-10485760}
+      EXTRACTION_MAX_OUTPUT_TOKENS: ${EXTRACTION_MAX_OUTPUT_TOKENS:-16384}
+    ports:
+      - '127.0.0.1:${PORT:-3000}:3000'
+    volumes:
+      - ./invoices:/app/invoices:ro
+      - ./artifacts:/app/artifacts:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      accounting-api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/health/ready', {signal: AbortSignal.timeout(5000)}).then(r => {if (!r.ok) process.exit(1)}).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 6s
+      retries: 5
+      start_period: 20s
+    stop_grace_period: 15s
+
+  postgres:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_USER: invoice_intake
+      POSTGRES_PASSWORD: demo-local-only
+      POSTGRES_DB: invoice_intake
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U invoice_intake -d invoice_intake']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  accounting-api:
+    image: python:3.13-slim-bookworm
+    user: '10001:10001'
+    working_dir: /app
+    command: ['python', '-u', '-B', 'accounting_api.py']
+    volumes:
+      - ./accounting_api.py:/app/accounting_api.py:ro
+    ports:
+      - '127.0.0.1:${ACCOUNTING_PORT:-8080}:8080'
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import json, urllib.request; r=json.load(urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2)); assert r['success'] and r['data']['status']=='ok'"
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:

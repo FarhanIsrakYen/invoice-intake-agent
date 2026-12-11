@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+artifacts/*
+!artifacts/.gitkeep
+invoices/*
+!invoices/.gitkeep
+__pycache__/
+*.tsbuildinfo
+.tmp/
