@@ -5,7 +5,7 @@
 - Hours actually spent: About 7 hours 50 minutes
 - Repository / how to run it: https://github.com/FarhanIsrakYen/invoice-intake-agent.git
 . In order to run this -
-  - at first put the Gemini key(attached with the email. Not able to provide it here because of github restrictions) in `.env`
+  - at first put the Gemini key in `.env` (see `.env.example`)
   - run `docker compose up --build -d --wait`
   - then `docker compose exec app node dist/cli.js process-directory invoices`. Results are visible at http://localhost:3000/review. Details in README.md. **Demo (3 minutes or less):** [FILL IN: video link, or screenshots in `docs/screenshots/`].
 
