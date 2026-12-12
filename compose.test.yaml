@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_USER: integration
+      POSTGRES_PASSWORD: integration-local-only
+      POSTGRES_DB: integration
+    ports:
+      - '127.0.0.1:55432:5432'
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U integration -d integration']
+      interval: 1s
+      timeout: 3s
+      retries: 30
+  accounting-api:
+    image: python:3.13-slim-bookworm
+    working_dir: /app
+    command: ['python', '-u', '-B', 'accounting_api.py']
+    volumes:
+      - ./accounting_api.py:/app/accounting_api.py:ro
+    ports:
+      - '127.0.0.1:18080:8080'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'python',
+          '-c',
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2)",
+        ]
+      interval: 1s
+      timeout: 3s
+      retries: 30

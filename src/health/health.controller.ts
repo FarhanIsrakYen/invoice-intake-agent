@@ -6,7 +6,7 @@ import { DatabaseService } from '../database/database.service';
 export class HealthController {
   constructor(private readonly database: DatabaseService, private readonly accounting: AccountingService) {}
 
-  @Get('live')
+  @Get(['', 'live'])
   live() {
     return { status: 'ok' };
   }

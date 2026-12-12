@@ -1,0 +1,143 @@
+import type { ExtractedInvoice } from '../../src/modules/extraction/extraction.schema';
+
+// HAND-TRANSCRIBED reference fixtures from supplied sources. Never model responses.
+// These are imported only by deterministic tests, never by production extraction.
+export const blankInvoice: ExtractedInvoice = {
+  supplierName: null,
+  taxRegistrationNumber: null,
+  invoiceNumber: null,
+  issueDate: null,
+  dueDate: null,
+  currency: null,
+  lines: null,
+  printedSubtotal: null,
+  printedTaxAmount: null,
+  printedTotalAmount: null,
+  printedTaxBreakdown: null,
+  handwrittenAnnotations: null,
+  uncertainFields: null,
+  evidence: null,
+  documentPageCount: null,
+  pagesRead: null,
+};
+
+export const textPdfReference: ExtractedInvoice = {
+  ...blankInvoice,
+  supplierName: '株式会社山田製作所',
+  taxRegistrationNumber: 'T1010001000101',
+  invoiceNumber: 'YM-2026-0107',
+  issueDate: '2026年1月7日',
+  dueDate: '2026年2月28日',
+  lines: [
+    {
+      description: '精密部品A-100',
+      quantity: 120,
+      unit: '個',
+      unitPrice: 1250,
+      amount: 150000,
+      taxRate: 10,
+    },
+    {
+      description: '精密部品B-220',
+      quantity: 40,
+      unit: '個',
+      unitPrice: 3400,
+      amount: 136000,
+      taxRate: 10,
+    },
+    {
+      description: '梱包・輸送費',
+      quantity: null,
+      unit: '式',
+      unitPrice: null,
+      amount: 18000,
+      taxRate: 10,
+    },
+  ],
+  printedSubtotal: 304000,
+  printedTaxAmount: 30400,
+  printedTotalAmount: 334400,
+  printedTaxBreakdown: [{ rate: 10, taxableBase: 304000, taxAmount: 30400 }],
+  handwrittenAnnotations: [],
+  uncertainFields: [],
+  documentPageCount: 1,
+  pagesRead: [1],
+  evidence: [
+    { fieldPath: 'invoiceNumber', page: 1, quote: '請求書番号: YM-2026-0107' },
+  ],
+};
+
+export const scannedJpegReference: ExtractedInvoice = {
+  ...blankInvoice,
+  supplierName: '有限会社佐藤商店',
+  taxRegistrationNumber: 'T2020002000202',
+  invoiceNumber: 'SATO-260118',
+  issueDate: '2026/01/18',
+  dueDate: '2026/03/31',
+  currency: 'JPY',
+  lines: [
+    {
+      description: '事務用品セット',
+      quantity: 15,
+      unit: 'セット',
+      unitPrice: 4800,
+      amount: 72000,
+      taxRate: 10,
+    },
+    {
+      description: 'コピー用紙 A4',
+      quantity: 60,
+      unit: '箱',
+      unitPrice: 2450,
+      amount: 147000,
+      taxRate: 10,
+    },
+  ],
+  printedSubtotal: 219000,
+  printedTaxAmount: 21900,
+  printedTotalAmount: 240900,
+  printedTaxBreakdown: [{ rate: 10, taxableBase: 219000, taxAmount: 21900 }],
+  handwrittenAnnotations: [
+    { text: '受領 1/20 経理', page: 1, relatedField: null },
+  ],
+  uncertainFields: [],
+  documentPageCount: 1,
+  pagesRead: [1],
+  evidence: [{ fieldPath: 'printedTotalAmount', page: 1, quote: '¥240,900' }],
+};
+
+export const scannedPdfReference: ExtractedInvoice = {
+  ...blankInvoice,
+  supplierName: '大阪機械工業株式会社',
+  taxRegistrationNumber: 'T4040004000404',
+  invoiceNumber: 'OSK-26-0128',
+  issueDate: '2026年1月28日',
+  dueDate: '2026年2月20日',
+  lines: [
+    {
+      description: 'シャフト加工',
+      quantity: 37,
+      unit: '個',
+      unitPrice: 2733,
+      amount: 101121,
+      taxRate: 10,
+    },
+    {
+      description: '熱処理',
+      quantity: 37,
+      unit: '個',
+      unitPrice: 891,
+      amount: 32967,
+      taxRate: 10,
+    },
+  ],
+  printedSubtotal: 134088,
+  printedTaxAmount: 13408,
+  printedTotalAmount: 147497,
+  printedTaxBreakdown: [{ rate: 10, taxableBase: 134088, taxAmount: 13408 }],
+  handwrittenAnnotations: [],
+  uncertainFields: [],
+  documentPageCount: 1,
+  pagesRead: [1],
+  evidence: [{ fieldPath: 'printedTotalAmount', page: 1, quote: '147,497' }],
+};
